@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useMobileWallet } from '@/lib/useMobileWallet';
+import { useFocusTrap } from '@/lib/useFocusTrap';
 
 type Props = {
   isOpen: boolean;
@@ -26,6 +27,8 @@ export function MobileWalletModal({ isOpen, onClose }: Props) {
   const [copied, setCopied] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
 
+  useFocusTrap(isOpen, dialogRef, onClose);
+
   useEffect(() => {
     if (!isOpen) return;
     if (tab === 'walletconnect' && wallet.isWalletConnectAvailable && wallet.status === 'idle') {
@@ -41,16 +44,6 @@ export function MobileWalletModal({ isOpen, onClose }: Props) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wallet.status, isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    dialogRef.current?.focus();
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 

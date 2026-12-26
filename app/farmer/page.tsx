@@ -1,10 +1,11 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { WalletButton } from '@/components/WalletButton';
 import { AnimalCard } from '@/components/AnimalCard';
 import { getMyKraal, registerAnimal, type AnimalInput } from '@/lib/api';
+import { useFocusTrap } from '@/lib/useFocusTrap';
 
 const HEALTH_OPTIONS = ['HEALTHY', 'FAIR', 'POOR'] as const;
 const SPECIES_OPTIONS = ['cattle', 'goat', 'sheep', 'pig'] as const;
@@ -12,10 +13,13 @@ const SPECIES_OPTIONS = ['cattle', 'goat', 'sheep', 'pig'] as const;
 export default function FarmerDashboard() {
   const qc = useQueryClient();
   const [showModal, setShowModal] = useState(false);
+  const modalRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<AnimalInput>({
     animalType: 'cattle', breed: '', weightKg: 250,
     ageMonths: 36, healthStatus: 'HEALTHY', rfidTag: '',
   });
+
+  useFocusTrap(showModal, modalRef, () => setShowModal(false));
 
   const { data: kraal, isLoading } = useQuery({
     queryKey: ['my-kraal'],
@@ -36,8 +40,10 @@ export default function FarmerDashboard() {
   return (
     <div className="min-h-screen bg-[#0f1a0f] text-white font-['Inter']">
       {/* Nav */}
-      <nav className="flex items-center justify-between px-8 py-5 border-b border-green-900/40">
-        <span className="font-['Outfit'] font-bold text-xl text-green-400">🐄 StellarKraal</span>
+      <nav aria-label="Primary navigation" className="flex items-center justify-between px-8 py-5 border-b border-green-900/40">
+        <span className="font-['Outfit'] font-bold text-xl text-green-400">
+          <span aria-hidden="true">🐄</span> StellarKraal
+        </span>
         <WalletButton />
       </nav>
 
@@ -45,21 +51,23 @@ export default function FarmerDashboard() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="font-['Outfit'] text-4xl font-bold text-white">My Kraal</h1>
-            <p className="text-gray-500 mt-1">Your registered livestock collateral</p>
+            <p className="text-gray-400 mt-1">Your registered livestock collateral</p>
           </div>
           <button
             id="btn-register-animal"
+            type="button"
             onClick={() => setShowModal(true)}
-            className="px-6 py-3 bg-green-600 hover:bg-green-500 rounded-xl font-semibold text-white transition-all hover:scale-105"
+            className="px-6 py-3 bg-green-600 hover:bg-green-500 rounded-xl font-semibold text-white transition-all hover:scale-105 focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-offset-2 focus:ring-offset-[#0f1a0f]"
           >
             + Register Animal
           </button>
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" role="status" aria-busy="true" aria-label="Loading livestock">
+            <span className="sr-only">Loading your kraal...</span>
             {[1, 2, 3].map(i => (
-              <div key={i} className="h-48 rounded-2xl bg-green-900/20 animate-pulse" />
+              <div key={i} className="h-48 rounded-2xl bg-green-900/20 animate-pulse" aria-hidden="true" />
             ))}
           </div>
         ) : kraal && kraal.length > 0 ? (
@@ -67,8 +75,8 @@ export default function FarmerDashboard() {
             {kraal.map(a => <AnimalCard key={a.id} animal={a} />)}
           </div>
         ) : (
-          <div className="text-center py-20 text-gray-600">
-            <p className="text-6xl mb-4">🐄</p>
+          <div className="text-center py-20 text-gray-400">
+            <p className="text-6xl mb-4" aria-hidden="true">🐄</p>
             <p>No animals registered yet. Add your first animal to get started.</p>
           </div>
         )}
@@ -76,71 +84,85 @@ export default function FarmerDashboard() {
 
       {/* Register Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#111a11] border border-green-800/50 rounded-2xl p-8 w-full max-w-md">
-            <h2 className="font-['Outfit'] text-2xl font-bold text-white mb-6">Register Animal</h2>
+        <div
+          className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4"
+          role="presentation"
+          onClick={() => setShowModal(false)}
+        >
+          <div
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="register-animal-modal-title"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#111a11] border border-green-800/50 rounded-2xl p-8 w-full max-w-md focus:outline-none"
+          >
+            <h2 id="register-animal-modal-title" className="font-['Outfit'] text-2xl font-bold text-white mb-6">
+              Register Animal
+            </h2>
             <div className="space-y-4">
-              <label className="block text-sm text-gray-400">
+              <label className="block text-sm text-gray-300">
                 Species
                 <select
                   id="select-species"
                   value={form.animalType}
                   onChange={e => setForm(f => ({ ...f, animalType: e.target.value }))}
-                  className="mt-1 w-full bg-[#0f1a0f] border border-green-900/50 rounded-xl px-4 py-2.5 text-white"
+                  className="mt-1 w-full bg-[#0f1a0f] border border-green-900/50 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-green-400"
                 >
                   {SPECIES_OPTIONS.map(s => <option key={s}>{s}</option>)}
                 </select>
               </label>
-              <label className="block text-sm text-gray-400">
+              <label className="block text-sm text-gray-300">
                 Breed
                 <input
                   id="input-breed"
                   value={form.breed}
                   onChange={e => setForm(f => ({ ...f, breed: e.target.value }))}
-                  className="mt-1 w-full bg-[#0f1a0f] border border-green-900/50 rounded-xl px-4 py-2.5 text-white"
+                  className="mt-1 w-full bg-[#0f1a0f] border border-green-900/50 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-green-400"
                   placeholder="e.g. Nguni, Hereford"
                 />
               </label>
               <div className="grid grid-cols-2 gap-4">
-                <label className="block text-sm text-gray-400">
+                <label className="block text-sm text-gray-300">
                   Weight (kg)
                   <input
                     id="input-weight"
                     type="number"
                     value={form.weightKg}
                     onChange={e => setForm(f => ({ ...f, weightKg: +e.target.value }))}
-                    className="mt-1 w-full bg-[#0f1a0f] border border-green-900/50 rounded-xl px-4 py-2.5 text-white"
+                    className="mt-1 w-full bg-[#0f1a0f] border border-green-900/50 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-green-400"
                   />
                 </label>
-                <label className="block text-sm text-gray-400">
+                <label className="block text-sm text-gray-300">
                   Age (months)
                   <input
                     id="input-age"
                     type="number"
                     value={form.ageMonths}
                     onChange={e => setForm(f => ({ ...f, ageMonths: +e.target.value }))}
-                    className="mt-1 w-full bg-[#0f1a0f] border border-green-900/50 rounded-xl px-4 py-2.5 text-white"
+                    className="mt-1 w-full bg-[#0f1a0f] border border-green-900/50 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-green-400"
                   />
                 </label>
               </div>
-              <label className="block text-sm text-gray-400">
+              <label className="block text-sm text-gray-300">
                 Health Status
                 <select
                   id="select-health"
                   value={form.healthStatus}
                   onChange={e => setForm(f => ({ ...f, healthStatus: e.target.value }))}
-                  className="mt-1 w-full bg-[#0f1a0f] border border-green-900/50 rounded-xl px-4 py-2.5 text-white"
+                  className="mt-1 w-full bg-[#0f1a0f] border border-green-900/50 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-green-400"
                 >
                   {HEALTH_OPTIONS.map(h => <option key={h}>{h}</option>)}
                 </select>
               </label>
-              <label className="block text-sm text-gray-400">
+              <label className="block text-sm text-gray-300">
                 RFID Tag
                 <input
                   id="input-rfid"
                   value={form.rfidTag}
                   onChange={e => setForm(f => ({ ...f, rfidTag: e.target.value }))}
-                  className="mt-1 w-full bg-[#0f1a0f] border border-green-900/50 rounded-xl px-4 py-2.5 text-white font-mono"
+                  className="mt-1 w-full bg-[#0f1a0f] border border-green-900/50 rounded-xl px-4 py-2.5 text-white font-mono focus:outline-none focus:ring-2 focus:ring-green-400"
                   placeholder="e.g. ZA-001-2026"
                 />
               </label>
@@ -148,16 +170,18 @@ export default function FarmerDashboard() {
             <div className="flex gap-3 mt-6">
               <button
                 id="btn-submit-register"
+                type="button"
                 onClick={() => register(form)}
                 disabled={isPending}
-                className="flex-1 py-3 bg-green-600 hover:bg-green-500 disabled:opacity-50 rounded-xl font-semibold text-white transition-all"
+                className="flex-1 py-3 bg-green-600 hover:bg-green-500 disabled:opacity-50 rounded-xl font-semibold text-white transition-all focus:outline-none focus:ring-2 focus:ring-green-400"
               >
                 {isPending ? 'Registering...' : 'Register Animal'}
               </button>
               <button
                 id="btn-cancel-register"
+                type="button"
                 onClick={() => setShowModal(false)}
-                className="px-6 py-3 border border-green-900/50 rounded-xl text-gray-400 hover:text-white transition-colors"
+                className="px-6 py-3 border border-green-900/50 rounded-xl text-gray-300 hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-green-400"
               >
                 Cancel
               </button>

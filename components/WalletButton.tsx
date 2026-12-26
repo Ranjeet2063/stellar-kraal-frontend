@@ -16,8 +16,11 @@ export function WalletButton() {
 
   if (publicKey) {
     return (
-      <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-green-900/40 border border-green-700/40 text-green-400 text-sm font-mono">
-        <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+      <div
+        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-green-900/40 border border-green-700/40 text-green-400 text-sm font-mono"
+        aria-label={`Connected wallet ${publicKey}`}
+      >
+        <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" aria-hidden="true" />
         {truncate(publicKey)}
       </div>
     );
@@ -27,16 +30,18 @@ export function WalletButton() {
     <div className="flex items-center gap-2">
       <button
         id="btn-connect-wallet"
+        type="button"
         onClick={connect}
         disabled={isConnecting}
-        className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 rounded-xl text-sm font-semibold text-black transition-all duration-200 hover:scale-105"
+        className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 rounded-xl text-sm font-semibold text-black transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:ring-offset-2 focus:ring-offset-[#0f1a0f]"
       >
         {isConnecting ? 'Connecting...' : 'Connect Freighter'}
       </button>
       <button
         id="btn-connect-mobile-wallet"
+        type="button"
         onClick={() => setIsMobileModalOpen(true)}
-        className="px-5 py-2.5 bg-transparent border border-amber-500/60 hover:border-amber-400 rounded-xl text-sm font-semibold text-amber-400 transition-all duration-200 hover:scale-105"
+        className="px-5 py-2.5 bg-transparent border border-amber-500/60 hover:border-amber-400 rounded-xl text-sm font-semibold text-amber-400 transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:ring-offset-2 focus:ring-offset-[#0f1a0f]"
       >
         Connect Mobile Wallet
       </button>

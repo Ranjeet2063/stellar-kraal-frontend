@@ -23,23 +23,23 @@ export default function LandingPage() {
             <Link
               id="cta-farmer"
               href="/farmer"
-              className="px-8 py-4 bg-green-600 hover:bg-green-500 rounded-xl font-semibold text-white transition-all duration-200 hover:scale-105 shadow-lg shadow-green-900/50"
+              className="px-8 py-4 bg-green-600 hover:bg-green-500 rounded-xl font-semibold text-white transition-all duration-200 hover:scale-105 shadow-lg shadow-green-900/50 focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-offset-2 focus:ring-offset-[#0f1a0f]"
             >
-              I&apos;m a Farmer 🌾
+              I&apos;m a Farmer <span aria-hidden="true">🌾</span>
             </Link>
             <Link
               id="cta-investor"
               href="/investor"
-              className="px-8 py-4 border border-amber-400/40 hover:bg-amber-400/10 rounded-xl font-semibold text-amber-400 transition-all duration-200 hover:scale-105"
+              className="px-8 py-4 border border-amber-400/40 hover:bg-amber-400/10 rounded-xl font-semibold text-amber-400 transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:ring-offset-2 focus:ring-offset-[#0f1a0f]"
             >
-              I&apos;m an Investor 💰
+              I&apos;m an Investor <span aria-hidden="true">💰</span>
             </Link>
           </div>
         </div>
       </section>
 
       {/* Stats Bar */}
-      <section className="border-t border-green-900/50 bg-[#111a11] py-12 px-6">
+      <section className="border-t border-green-900/50 bg-[#111a11] py-12 px-6" aria-label="Platform statistics">
         <div className="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
           {[
             { label: 'Total Value Locked', value: '$124,500 USDC' },
@@ -50,7 +50,7 @@ export default function LandingPage() {
               <p className="text-3xl font-bold font-['Outfit'] text-green-400 group-hover:text-amber-400 transition-colors">
                 {stat.value}
               </p>
-              <p className="text-sm text-gray-500 mt-1">{stat.label}</p>
+              <p className="text-sm text-gray-400 mt-1">{stat.label}</p>
             </div>
           ))}
         </div>
